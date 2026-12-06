@@ -1,0 +1,310 @@
+% ============================================================
+%  深圳大学实验报告 —— Project 2 · 分类器可视化（Matplotlib）
+%  精简版：封面 1 页 + 正文 3 页 + 批阅页 1 页 = 5 页
+%  版式沿用 SZU Experiment Report Template（Chao Fan, Kewei Ou）
+%  编译：XeLaTeX（Overleaf 选 XeLaTeX，跑两遍以定交叉引用）
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+% Overleaf 自带 Noto Serif CJK SC；本地 Windows 若无该字体则退回微软雅黑
+\IfFontExistsTF{Noto Serif CJK SC}
+  {\setCJKmainfont{Noto Serif CJK SC}}
+  {\setCJKmainfont{Microsoft YaHei}}
+
+\usepackage{geometry}
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figs/}}
+
+% 为压进 5 页，只压缩段距与浮动体间距；字号、版心保持模板原样
+\setlength{\parskip}{1pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+
+\renewcommand{\lstlistingname}{代码}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!65!black}\bfseries,
+  commentstyle=\color{green!35!black}\itshape,
+  stringstyle=\color{orange!70!black},
+  numbers=left, numberstyle=\tiny\color{gray!70}, numbersep=6pt,
+  frame=single, framesep=3pt, rulecolor=\color{black!25},
+  backgroundcolor=\color{black!4},
+  breaklines=true, breakatwhitespace=false,
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  tabsize=4, xleftmargin=12pt, aboveskip=3pt, belowskip=3pt,
+  captionpos=b
+}
+
+\fancyhf{}
+
+\begin{document}
+
+% ============================================================
+% 封面
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{Project 2 · 分类器可视化}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{黄淇典}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026 年 12 月}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026 年 12 月}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ============================================================
+\section{Objectives}
+
+分类器通常只交付准确率与混淆矩阵：它们回答"对了几朵"，不回答"错在哪、错得多自信"。本实验把拟合好的 Iris 分类器换成可逐格阅读的图——$x_3$–$x_4$ 平面上的\textbf{预测领地}与\textbf{概率图}、$(x_2,x_3,x_4)$ 空间里的 \textbf{$P(\text{virginica})=0.5$ 平面}与\textbf{概率场}，外加一个自选扩展。技术目标是三层对象模型：\texttt{Figure} 是画布，\texttt{Axes} 是坐标系，\texttt{Artist} 才是被画出来的东西——四个任务的差别只在第三层。
+
+% ============================================================
+\section{Overview}
+
+\textbf{设定。}Iris 150 朵（3 类各 50），二维任务只用花瓣长 $x_3$、花瓣宽 $x_4$；分层切 105 训练 / 45 验证（\texttt{random\_state=42}），\texttt{StandardScaler} 只在 105 行上 fit 再供验证集与探针复用。探针 $160\times120=19\,200$ 个。三维任务改用 100 朵非 setosa 的原始厘米（$x_2,x_3,x_4$），探针 $11\times15\times11=1\,815$ 个。代码沿用 \texttt{main.py} 的管线，只补绘图。
+
+\textbf{四个约定。}(i) 颜色固定：setosa 蓝、versicolor 橙、virginica 绿，观测点饱和、领地浅色；(ii) 概率一律 \texttt{RdBu\_r} 并绑同一个 \texttt{Normalize(0,1)}，否则"更红"不再等于"概率更高"；(iii) 二维范围统一 $x_3\in[0.6,7.3]$、$x_4\in[-0.1,2.8]$，两模型共用画布才可比；(iv) 探针是"我们挑的输入"，颜色是模型的回答，不能读成"这里有花"。
+
+% ============================================================
+\section{Implementations}
+
+\subsection{二维：领地、分界与概率}
+
+背景回答"模型说这里是谁"，散点回答"实际是谁"。若两者用同一套标签上色，图就退化成"模型自己跟自己一致"，看不出错误；因此对每个物种单独取布尔场 $(\text{region}=k)$ 填一层色，相当于连问三次"这里算不算我"，散点按\textbf{真实}标签上色。
+
+分界有一个坑：直接对标签取 $0.5$、$1.5$ 两级等值线，在 setosa 与 virginica 相接（$0$ 直接跳到 $2$）时两个等级同时被穿过，图上出现两条贴在一起的虚线。改为按类别对处理（代码~\ref{lst:territory}）——只保留第 $i$、$j$ 类所在的格取差值，零等值线恰好落在两格中间。
+
+\begin{lstlisting}[caption={领地与分界（\texttt{plot\_regions} 节选）},label={lst:territory}]
+for k in range(3):                        # 1) 三类各填一块领地
+    ax.contourf(xx, yy, (region == k).astype(float),
+                levels=[0.5, 1.5], colors=[LAND_RGB[k]])
+for i in range(3):                        # 2) 类别两两之间的中点线
+    for j in range(i + 1, 3):
+        both = (region == i) | (region == j)
+        gap = np.where(both, (region == i) - (region == j), np.nan)
+        ax.contour(xx, yy, gap, levels=[0.0], colors=INK, ls="--")
+\end{lstlisting}
+
+右下角的角标由探针网格反查得来：每朵花落在哪格、那格判给谁，错配朵数直接印在图上（逻辑回归 6/150、随机森林 3/150，与 96.0\% / 98.0\% 的自洽率吻合）。概率图则相反：$[0,1]$ 切 10 个色带，三面板共用 \texttt{PROB\_NORM}，各配一条横放色条——竖排时第三个面板的标签会被画布边缘切掉。
+
+\subsection{三维：把决策面变成两个方向}
+
+打分 $s=w_2x_2+w_3x_3+w_4x_4+b$，$s=0$ 即两类打平。式~\eqref{eq:plane} 左端是直接解法，右端是绘图实际使用的参数化：取平面上离原点最近的点，再对 $\mathbf{w}$ 做 SVD，后两个右奇异向量必与它正交，正好充当平面内的两个方向。前者在 $w_4\to0$ 时会除零，后者不会，且二维图与三维图可以共用。
+
+\begin{equation}
+x_4 \;=\; -\,\frac{w_2x_2+w_3x_3+b}{w_4},
+\qquad
+\mathbf{p}(s,t) \;=\; \mathbf{p}_0 + s\,\mathbf{u} + t\,\mathbf{v},
+\quad \mathbf{p}_0 = -\,\frac{b\,\mathbf{w}}{\lVert \mathbf{w}\rVert^{2}}.
+\label{eq:plane}
+\end{equation}
+
+\textbf{校验。}模型在原始厘米上拟合，$b\approx-15.98$ 属正常。代入 $x_2=3.00$、$x_3=5.00$ 得 $x_4=1.56978$ cm，与课件第 52 页一致；代码另逐点验证 $\mathbf{w}\cdot\mathbf{p}+b=0$，最大残差 $10^{-14}$ 量级。这说明平面位置正确，且此处不能再套 scaler。三维绘制时把越界顶点置 NaN 裁掉，并取 $\alpha=0.30$ 让被挡住的花仍可见。
+
+\subsection{三维概率与扩展}
+
+探针用 \texttt{np.indices} 组装（$(3,11,15,11)$ 逐层查回坐标再展平），1\,815 点一次送入 \texttt{predict\_proba} 取 virginica 列；探针画半透明小点、观测花画空心圈。扩展一：把平面与概率探针叠进同一坐标系，圈出 $|q-0.5|<0.08$ 的 101 个探针（5.6\%）。扩展二：读 301 组 $(W,b)$ 在同一网格上重放，\texttt{probes\_std} 必须先过训练集 scaler，否则区域整体错位、且"错得像那么回事"。
+
+% ============================================================
+\section{Results}
+
+\subsection{两种分类器的二维比较}
+
+逻辑回归 41/45 = 91.11\%（错 4 朵），随机森林 43/45 = 95.56\%（错 2 朵）；150 朵自洽率分别为 96.0\% 与 98.0\%。Figure~\ref{fig:regions} 与 Figure~\ref{fig:probl} 是同一批数据上的两种读法。
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig_lr_regions.png}
+        \\(a) 逻辑回归
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.44\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig_rf_regions.png}
+        \\(b) 随机森林
+    \end{minipage}
+    \caption{同坐标、同花、同范围的预测领地。背景色 = 预测，点色 = 真实物种，虚线 = 两两分界，右下角 = 错配数。}
+    \label{fig:regions}
+\end{figure}
+
+最值得看的是\textbf{边界形状}：逻辑回归两条虚线基本是直线（只剩格点造成的浅台阶），随机森林是折线锯齿并带几块"飞地"。这不是画法差异而是模型族差异——线性模型只给一个超平面，树模型给的是若干轴对齐矩形的并集。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\linewidth]{fig_lr_prob.png}
+    \caption{逻辑回归的三张单类概率图，色阶统一 0--1。随机森林版边缘更硬、有台阶（概率只取投票比例），完整 9 张输出见 \texttt{outputs/}。}
+    \label{fig:probl}
+\end{figure}
+
+\subsection{三维平面与概率场}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.44\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig_boundary3d.png}
+        \\(a) $q=0.5$ 平面
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.44\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig_prob3d.png}
+        \\(b) 探针上的 $q$
+    \end{minipage}
+    \caption{同一二分类器的两种三维视图：左图"哪里打平"，右图"每个位置多确定"。}
+    \label{fig:3d}
+\end{figure}
+
+Figure~\ref{fig:3d}(a) 的平面在 $x_4$ 方向是斜面：$x_3$ 越大平面越低，读法只有一条——\textbf{之上判 virginica，之下判 versicolor}。50 朵 versicolor 基本在下方、50 朵 virginica 在上方，越界的几朵正是 \S\ref{sec:err} 解剖的样本。(b) 中 $q$ 由左下深蓝连续过渡到右上深红，梯度在 $x_3$ 方向最陡（$w_3=2.795$ 对 $w_2=-0.607$，约 4.6 倍）：\textbf{萼片宽度几乎不起作用，花瓣长度是主导特征}。
+
+\subsection{扩展：一层薄壳与一条时间轴}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.42\linewidth]{fig_replay.png}
+    \caption{用保存的 $(W,b)$ 在固定网格上重放，标题准确率取自 \texttt{learning\_history.csv}：epoch 0 近乎随机，150 达峰值 95.6\%，300 反跌至 91.1\%。}
+    \label{fig:replay}
+\end{figure}
+
+Figure~\ref{fig:replay} 把"训练"变成看得见的动作：边界一边旋转一边平移，setosa 先被推出左下角，versicolor 与 virginica 的分界线再从近水平转到正确斜向。epoch 150 验证 95.6\% 为峰值，300 反跌至 91.1\%，而训练集仍停在 97.1\%——\textbf{训练不降、验证退 4.5 个百分点}，是典型过拟合：后期在背交界带上的噪声。联合视图里那 101 个贴面探针（5.6\%）正是最容易被推过界的样本。
+
+% ============================================================
+\section{Discussion}
+
+\subsection{错分解剖}
+\label{sec:err}
+
+\begin{table}[H]
+\centering
+\caption{45 朵验证花中的全部错分样本（$x_3$、$x_4$ 单位 cm）}
+\label{tab:errors}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccccc}
+\toprule
+\textbf{样本} & $(x_3,x_4)$ & \textbf{真实} & \textbf{逻辑回归} & \textbf{随机森林} & \textbf{RF 的 $P(\text{真类})$} \\
+\midrule
+\#133 & (5.1, 1.5) & virginica & \textcolor{red}{versicolor} (37.5\%) & virginica \checkmark & --- \\
+\#134 & (5.6, 1.4) & virginica & \textcolor{red}{versicolor} (40.2\%) & virginica \checkmark & --- \\
+\#106 & (4.5, 1.7) & virginica & \textcolor{red}{versicolor} (42.0\%) & \textcolor{red}{versicolor} (17.9\%) & 17.9\% \\
+\#77  & (5.0, 1.7) & versicolor & \textcolor{red}{virginica} (54.7\%) & \textcolor{red}{virginica} (44.0\%) & 44.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:errors} 的四点说明三件事。其一，\textbf{错误集中在一条带上}：三朵 virginica 被判成 versicolor，概率都在 0.38--0.42 之间属"险输"；它们花瓣不短（4.5--5.6 cm）但宽度仅 1.4--1.7 cm，正挤进 versicolor 区间，二维没有第三特征可救。其二，\textbf{共同失手说明问题在数据}：\#106 与 \#77 两个模型都错且方向相反，两点只差 $0.5$ cm，是两朵不同物种的花几乎无法区分——91\% 与 95\% 的差距里有一部分本不该由模型弥补。其三，\textbf{更准的模型可能更"自信地错"}：随机森林给 \#106 的真类只有 17.9\%，比逻辑回归的 42.0\% 更极端，因为它把该点划进了几乎纯 versicolor 的叶结点。
+
+\subsection{取舍与局限}
+
+(i) \textbf{列序}：三分类 \texttt{classes\_=[0,1,2]} 时 virginica 是第 3 列，二分类 \texttt{classes\_=[1,2]} 时变成第 2 列；照抄"取索引 2"在二分类里越界，"取索引 1"在三分类里取到 versicolor，应永远先读 \texttt{classes\_} 再反查。(ii) \textbf{与课件的差异}：分界改用"逐类布尔场 + 类别对差值零线"，视觉等价且消除双线；概率图不叠观测点，为保住梯度可读性；切片原文只是 \emph{may}，其信息由扩展补足。(iii) \textbf{局限}：只用了两特征，重叠带说明萼片信息被浪费；三维仍是屏幕投影，静态图有深度歧义；探针分辨率是可辨识度与精度之间的折中。
+
+% ============================================================
+\section{Summary}
+
+本实验对同一批数据做了四次翻译：结果译成\textbf{领地}，"打平"译成\textbf{平面}，"把握"译成\textbf{颜色}，"训练"译成\textbf{逐帧}。结论一致：线性模型在交界带承认不确定，树模型更容易"自信地错"，而两者共同失手的样本说明 91\% 与 95\% 的差距里有一部分来自数据重叠。工具侧的收获：换 \texttt{Artist} 即换任务；离散量离散画、连续量锁值域；三维可读性取决于视角与裁剪，不在点数。
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+\newpage
+
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+\noindent \textbf{备注：}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、批改时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+\end{document}
