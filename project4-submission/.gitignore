@@ -1,0 +1,8 @@
+openclip.npz
+data.csv
+demo_data/
+local_gallery/
+__pycache__/
+report/
+*.zip
+.venv/

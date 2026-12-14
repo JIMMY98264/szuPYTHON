@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>映词 · 图文检索</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#153c3c;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main,header{width:min(1180px,92%);margin:auto}header,.row,nav,.title{display:flex;align-items:center;gap:10px}
+header,.title{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid #ced9d2}
+strong{font-size:23px}small,.mono{font:13px/1.6 Consolas,monospace;letter-spacing:1px}
+small{color:#50726c}main{padding:30px 0}.layout{display:grid;grid-template-columns:310px 1fr;gap:30px}
+aside,article,details{border:1px solid #d8e1db;border-radius:16px;background:white;overflow:hidden}
+aside{padding:22px;height:fit-content}h1{font-size:29px;margin:5px 0 20px;letter-spacing:1px}
+button,input,select{font:inherit;border:1px solid #ccdad4;border-radius:9px;background:white;color:inherit;padding:10px}
+button,select,summary{cursor:pointer}button:hover,select:hover{border-color:#08796e;color:#08796e}
+nav{background:#edf2ed;padding:4px;border-radius:10px;gap:2px}nav button{flex:1;padding:7px 0;font-size:14px;background:none;border:none}
+nav .on{background:#fff;box-shadow:0 1px 4px #16363220;font-weight:bold}
+label{display:block;margin:22px 0 8px;font-weight:bold}input{width:100%;padding:12px}
+#examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#examples button{font-size:12px;padding:4px 9px;border-radius:20px}
+#submit{background:#00695e;color:white;width:100%;border:none;padding:13px;margin-top:20px;font-weight:bold}
+#submit:disabled{opacity:.6}p{font-size:14px;color:#536a66;margin:10px 0}#status{color:#ad392e}
+#preview{width:100%;max-height:170px;object-fit:contain}#file{font-size:13px}
+.title{margin-bottom:18px;flex-wrap:wrap}h2{margin:0;font-size:24px}select{padding:6px 12px;font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{display:flex;flex-direction:column;position:relative}article img{width:100%;aspect-ratio:1.45;object-fit:cover;display:block}
+article b{position:absolute;top:10px;left:10px;background:#183a3ae0;color:white;padding:4px 9px;border-radius:6px}
+article:first-child b{background:#007366}section{min-width:0}article div{padding:14px;flex:1;overflow-wrap:anywhere}
+article p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+article button{margin:0 14px 14px;padding:7px;font-size:13px}article .mono{color:#007366;font-weight:bold;display:block;margin-bottom:8px}
+details{padding:15px 20px;margin-top:18px}summary{font-weight:bold}#plot{width:100%;display:block}
+#note{padding:12px 16px;background:#e3eee7;border-radius:10px;margin:0 0 16px;color:#225951}
+dialog{border:0;border-radius:15px;width:min(620px,90%);color:inherit}dialog img{width:100%;max-height:55vh;object-fit:contain}
+dialog::backdrop{background:#102d33aa}[hidden]{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}header small{display:none}}
+@media(max-width:550px){#cards{grid-template-columns:1fr}main{padding:15px 0}header{padding:12px 0}}
+</style>
+<header><strong>◩ 映词　<small>LENS / 04</small></strong><small>OPENCLIP　·　ViT-B/32　 /　512 D</small><span id="count">本地图库</span></header>
+<main class="layout">
+<aside><small>01　/　QUERY</small><h1>图文检索</h1>
+<nav><button class="on">以文搜图</button><button>以图搜文</button><button>加入图库</button></nav>
+<form>
+<div id="upload" hidden><label for="file">上传或拖入图片</label><input type="file" id="file" accept="image/png,image/jpeg,image/webp"><p>JPG / PNG / WebP · 最大 8 MB</p><img id="preview" hidden alt="待查询图片"></div>
+<div id="words"><label id="prompt" for="q">用英文描述画面</label><input id="q" maxlength="500" value="a panda" autocomplete="off">
+<div id="examples"><button type="button">a panda</button><button type="button">a portrait</button><button type="button">ice cream</button><button type="button">a vintage car</button></div></div>
+<button id="submit">开始检索　→</button></form>
+<p id="status" role="status"></p><p id="tip">试试输入主体、动作或场景。英文短语通常更适合这组新闻图片。</p>
+<hr style="border:0;border-top:1px solid #dae1dc;margin:22px 0"><small>02　/　READING SCORES</small>
+<p>分数为余弦相似度，越高越接近。前两名分差较小时，可增加人物或场景细节后再试。</p></aside>
+<section><div class="title"><h2 id="heading">匹配结果</h2><select id="k" aria-label="返回数量"><option value="3">Top 3</option><option value="5">Top 5</option><option value="60">全部结果</option></select></div>
+<p id="note" hidden></p><div id="cards"></div>
+<details open hidden><summary>全库相似度　<small>按图库编号排列 · 深绿为首位</small></summary><img id="plot" alt="每条记录的余弦得分"></details>
+</section></main>
+<dialog><img alt="原图"><h3></h3><p></p><button>关闭</button></dialog>
+<script>
+const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')];
+let mode=0,last,preview,busy=false;
+function change(i){
+ mode=i; tabs.forEach((b,j)=>b.classList.toggle('on',i===j));
+ $('#upload').hidden=i===0; $('#words').hidden=i===1; $('#examples').hidden=i!==0;
+ $('#prompt').textContent=i===2?'图片描述（建议英文）':'用英文描述画面';
+ $('#q').value=i===0?'a panda':''; $('#submit').textContent=i===2?'保存到本地图库':'开始检索　→';
+ $('#tip').textContent=['试试输入主体、动作或场景。英文短语通常更适合这组新闻图片。','仅用于本次检索，返回图库已有描述。','图片和描述会保存到本机，加入后自动反查。'][i];
+ $('#status').textContent='';
+}
+tabs.forEach((b,i)=>b.onclick=()=>change(i));
+$('#file').onchange=()=>{URL.revokeObjectURL(preview);const f=$('#file').files[0];$('#preview').hidden=!f;if(f)$('#preview').src=preview=URL.createObjectURL(f)};
+function render(r,label){
+ $('#heading').textContent=label; $('#count').textContent=r.count+' 条本地记录';
+ $('#note').hidden=false; $('#note').textContent='首位 #'+String(r.items[0].id).padStart(2,'0')+'　 ·　前两名分差 '+r.gap.toFixed(5)+(r.gap<.02?'　分数接近，建议补充细节':'');
+ $('#cards').replaceChildren();
+ r.items.forEach((item,i)=>{
+  const el=document.createElement('article');
+  el.innerHTML='<a href="#"><img></a><b></b><div><span class="mono"></span><strong style="font-size:15px"></strong><p></p></div><button>用此图反查描述 ↗</button>';
+  const find=s=>el.querySelector(s);
+  find('img').src='/photos/'+item.id; find('img').alt=item.caption;
+  find('b').textContent='TOP '+(i+1);find('span').textContent='#'+String(item.id).padStart(2,'0')+'　 /　'+item.score.toFixed(4);
+  find('strong').textContent=item.headline;find('p').textContent=item.caption;
+  find('a').onclick=e=>{e.preventDefault();$('dialog img').src=find('img').src;$('dialog h3').textContent=item.headline;$('dialog p').textContent=item.caption;$('dialog').showModal()};
+  find('button').onclick=()=>reverse(item.id);$('#cards').append(el);
+ });
+ $('details').hidden=false; $('#plot').src='data:image/png;base64,'+r.chart;
+}
+$('dialog button').onclick=()=>$('dialog').close();
+function reverse(id){const data=new FormData();data.append('reference',id);run(data,'图片 #'+id+' 的匹配描述')}
+async function run(data,label,add=false){
+ if(busy)return;busy=true;$('#status').textContent=add?'正在写入图库…':'正在计算相似度…';
+ const controls=document.querySelectorAll('button,select,input');controls.forEach(c=>c.disabled=true);
+ try{
+  async function post(path,body){
+   const res=await fetch(path,{method:'POST',body});const json=await res.json();
+   if(!res.ok)throw Error(typeof json.detail==='string'?json.detail:'请检查输入内容');return json;
+  }
+  if(add){const r=await post('/add',data);data=new FormData();data.set('reference',r.id);label='已加入 #'+r.id+' · 反查描述'}
+  data.set('k',$('#k').value);const result=await post('/search',data);
+  last=[data,label];render(result,label);$('#status').textContent='';
+ }catch(e){$('#status').textContent=e.message}
+ finally{busy=false;controls.forEach(c=>c.disabled=false)}
+}
+$('#k').onchange=()=>{if(last)run(...last)};
+$('form').onsubmit=e=>{
+ e.preventDefault();const data=new FormData(),q=$('#q').value.trim(),f=$('#file').files[0];
+ if(mode!==0&&!f){$('#status').textContent='请先选择图片';return}
+ if(mode!==1&&!q){$('#status').textContent='请填写文字';return}
+ if(mode!==0)data.append('photo',f);
+ if(mode!==1)data.append(mode===2?'caption':'text',q);
+ run(data,mode===0?'“'+q.slice(0,24)+(q.length>24?'…':'')+'” 的匹配图片':'上传图片的匹配描述',mode===2);
+};
+document.querySelectorAll('#examples button').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;$('form').requestSubmit()});
+$('form').requestSubmit();
+</script></html>
