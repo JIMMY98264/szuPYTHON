@@ -5,6 +5,13 @@
 
 输入英文短语查找新闻照片，或者上传图片找回已有图注和标题。模型使用课程提供的 OpenCLIP ViT-B/32 参数，在 CPU 上完成推理。无需在线模型服务。
 
+## 模块来源
+
+- **图像编码器**：复用 Project 1 完成版 `image_encoder.py` 与给定 `helpers.py`（原样复制，未改），提供 512 维图像特征。
+- **可视化**：Project 2 的 Matplotlib，`chart.py` 为每行画一条得分条（首位深绿高亮），`evaluate.py` 另画相似度矩阵与短语对照图。
+- **Web 端**：Project 3 的图片上传入口，增加文本搜索框、Top-K 切换、分差提示与一键反查（`app.py` + `index.html`）。
+- **多模态检索**：Project 4 的 `text_encoder.py`、`clip.py` 与 OpenCLIP 权重，完成文本编码、余弦相似度与排序。
+
 ## 启动前
 
 - 完整项目压缩包内已有 openclip.npz、demo_data 和 data.csv。先解压到可写目录，进入有 app.py 的那一层。无需再次解压学生包。
@@ -46,12 +53,13 @@ python -B test_web.py
 
 | 文件 | 内容 |
 | --- | --- |
-| image_encoder.py | TODO 01–06 共 34 处，图块、分头、自注意力、残差和图像特征 |
+| image_encoder.py | 复用 Project 1 完成版：图块、分头、自注意力、残差与图像特征 |
 | text_encoder.py | TODO 07 共 4 处，因果注意力、首个 EOT 和投影 |
 | clip.py | TODO 08–09 共 7 处，余弦矩阵及双向损失 |
+| chart.py | Project 2 可视化模块：Matplotlib 得分条形图（base64 PNG） |
 | app.py、index.html | 本地图库、FastAPI 接口、响应式页面、分差提示及一键反查 |
 | evaluate.py、test_web.py | 短语对照实验与接口回归测试 |
 | report/ | 完整包附 SZU 模板报告，main.tex 使用 XeLaTeX 编译两遍，也可上传单独的 Overleaf 压缩包 |
 | COURSE_README.md | 原始学生包说明，描述的是作业初始状态 |
 
-图文与权重来自课程 Project 4 学生包，图片出处见 demo_data/cases.json。保留的原始清单描述发放时的文件。轻量包排除模型、课程数据、私人图库和含学号的报告。公开分享前请核实课程材料的分发权限。
+图像编码器来自 Project 1，文本塔、权重与课程数据来自 Project 4 学生包；得分图由 Project 2 的 Matplotlib 绘制，网页在 Project 3 基础上扩展。图片出处见 demo_data/cases.json。保留的原始清单描述发放时的文件。轻量包排除模型、课程数据、私人图库和含学号的报告。公开分享前请核实课程材料的分发权限。

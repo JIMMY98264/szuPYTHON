@@ -1,7 +1,6 @@
 """Local single-worker gallery. Only explicit additions persist on disk."""
 import os
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
-import base64
 import hashlib
 import io
 import json
@@ -13,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from matplotlib.figure import Figure
+from chart import score_chart          # Project 2: Matplotlib score chart
 from clip import CLIP
 
 ROOT = Path(__file__).resolve().parent
@@ -36,23 +35,6 @@ def decode(upload):
             return out.getvalue()
     except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
         raise HTTPException(400, "无法读取图片，请使用 JPG、PNG 或 WebP")
-
-
-def chart(scores, order):
-    """Keep gallery IDs in insertion order so successive searches are comparable."""
-    fig = Figure(figsize=(8, max(2.6, len(scores)*.26)), layout="constrained")
-    ax = fig.subplots()
-    colors = ["#08796e" if i == order[0] else "#aec8cc" for i in range(len(scores))]
-    bars = ax.barh([f'{i+1:02}' for i in range(len(scores))], scores, color=colors, height=.63)
-    ax.invert_yaxis()
-    ax.set_xlim(min(0, float(scores.min())-.15),max(.85,float(scores.max())+.15))
-    ax.bar_label(bars,fmt="%.4f",padding=5,fontsize=9)
-    ax.spines[:].set_visible(False)
-    ax.tick_params(length=0,labelcolor="#34505a")
-    ax.grid(axis="x",alpha=.18)
-    buf = io.BytesIO()
-    fig.savefig(buf,format="png",dpi=140)
-    return base64.b64encode(buf.getvalue()).decode()
 
 
 class Gallery:
@@ -122,7 +104,7 @@ class Gallery:
         items = [dict(id=i+1,score=float(scores[i]),caption=self.rows[i]["caption"],
                       headline=self.rows[i]["headline"]) for i in order]
         return dict(items=items[:k],count=len(items),gap=items[0]["score"]-items[1]["score"],
-                    chart=chart(scores,order))
+                    chart=score_chart(scores,order))
 
 
 @asynccontextmanager
