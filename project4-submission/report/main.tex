@@ -1,0 +1,284 @@
+% SZU Experiment Report Template (Chao Fan, Kewei Ou) | XeLaTeX
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\IfFontExistsTF{Noto Serif CJK SC}
+  {\setCJKmainfont{Noto Serif CJK SC}}
+  {\setCJKmainfont{Microsoft YaHei}}
+
+\usepackage{geometry}
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\usepackage{listings}
+\usepackage[unicode,hidelinks]{hyperref}
+\definecolor{sea}{HTML}{006A63}
+\definecolor{mine}{HTML}{BE222B}
+\definecolor{ink}{HTML}{183D46}
+\newcommand{\own}[1]{\textcolor{mine}{\textbf{#1}}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textcolor{sea}{\textbf{#1}}\quad}
+\newcommand{\chapterline}[2]{\noindent{\color{sea}\small\bfseries #1}\par\vspace{3pt}
+{\noindent\LARGE\bfseries\color{ink}#2\par}\vspace{5pt}\hrule\medskip}
+
+
+\graphicspath{{figs/}}
+
+\setlength{\parskip}{1pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+
+\renewcommand{\lstlistingname}{代码}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!65!black}\bfseries,
+  commentstyle=\color{green!35!black}\itshape,
+  stringstyle=\color{orange!70!black},
+  numbers=left, numberstyle=\tiny\color{gray!70}, numbersep=6pt,
+  frame=single, framesep=3pt, rulecolor=\color{black!25},
+  backgroundcolor=\color{black!4},
+  breaklines=true, breakatwhitespace=false,
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  tabsize=4, xleftmargin=12pt, aboveskip=3pt, belowskip=3pt,
+  captionpos=b
+}
+
+\fancyhf{}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{映词 · 多模态图文检索}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{黄淇典}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025305011}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026 年 12 月}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026 年 12 月}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+\pagestyle{fancy}
+\fancyhead[L]{\small 深圳大学\quad Python 程序设计}
+\fancyhead[R]{\small PROJECT 04 \quad / \quad 映词}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{16pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\chapterline{01 \quad OBJECTIVES \& OVERVIEW}{一张图片，两种检索方向}
+
+输入 \texttt{a panda}，系统从十张新闻照片中找出熊猫。再以这张照片为查询，系统能否找回提到成都大熊猫繁育研究基地的那条描述？本实验用同一套 OpenCLIP ViT-B/32 权重完成这两次检索，并观察查询措辞如何改变排序。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small},box/.style={draw=mine,thick,rounded corners=3pt,fill=mine!4,align=center,minimum height=1.1cm,minimum width=3cm,text=mine},arr/.style={->,thick,draw=sea}]
+\node (photo) at (1.5,3.1) {\includegraphics[width=3.05cm]{8.jpg}};
+\node[fill=sea!8,minimum width=3cm,minimum height=1.0cm] (word) at (1.5,.8) {\texttt{a panda}};
+\node[box] (i) at (5.5,3.1) {图像编码器\\CLS 池化};
+\node[box] (t) at (5.5,.8) {文本编码器\\EOT 池化};
+\node[box,minimum width=2.1cm] (dot) at (9.3,1.95) {单位向量\\内积};
+\node[box,minimum width=2.4cm] (rank) at (12.5,1.95) {双向排序\\Top-$K$};
+\draw[arr] (photo)--(i);\draw[arr](word)--(t);
+\draw[arr](i.east)--(dot.north west);\draw[arr](t.east)--(dot.south west);
+\draw[arr](dot)--(rank);
+\node[text=sea] at (10.7,3.55) {图搜文 \quad 第 08 条 \quad 0.8119};
+\node[text=sea] at (10.7,.32) {文搜图 \quad 第 08 张 \quad 0.7133};
+\end{tikzpicture}
+\captionof{figure}{双塔检索流程。红框标出实现环节，两个方向使用不同的文本输入。}
+\end{center}
+
+\topic{数据与任务}课程包附带十对图文和一份两万行的元数据表。实验只使用具备本地图片的十条记录，沿用原编号。每条记录包含图片、图注和标题，文本塔编码图注与标题拼接后的原始字段。图搜文返回已有记录，不生成新句子。
+
+\topic{实现范围}课程提供权重、分词器、预处理、文本塔骨架与独立参考值。\own{图像编码器直接复用 Project 1 完成版 \texttt{image\_encoder.py}，在 Project 4 中补全文本塔与 CLIP 损失（TODO 07--09，共 11 处）；另以 Matplotlib 完成得分图（Project 2）、在 Project 3 的图片上传入口上增加文本搜索，并实现本地图库与短查询对照实验。}所有推理均在 CPU 上完成，未更新模型参数。
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+文件 & 实现来源 & 主要工作\\ \midrule
+\texttt{image\_encoder.py} & 复用 Project 1 & 分块、多头注意力、残差、投影\\
+\texttt{text\_encoder.py} & TODO 07，4 处 & 因果注意力、选取结束符、投影\\
+\texttt{clip.py} & TODO 08--09，7 处 & 矩阵相似度、双向交叉熵\\
+\texttt{chart.py} & Project 2，Matplotlib & 全库得分条形图\\
+\bottomrule
+\end{tabular}\end{center}
+\topic{模块来源}图像编码器来自 Project 1；得分条形图由 \texttt{chart.py} 调用 Matplotlib 绘制（Project 2）；网页在 Project 3 的图片上传入口上增加文本检索框（\texttt{app.py}、\texttt{index.html}）；文本塔与 CLIP 来自 Project 4。
+\topic{项目仓库}\url{https://github.com/JIMMY98264/szuPYTHON}
+
+\newpage
+\chapterline{02 \quad IMPLEMENTATIONS}{从像素和词元到 512 维向量}
+
+\topic{图像分块}预处理先缩放短边，再中心裁剪。对每张 $224\times224$ 的 RGB 图像，以 $32\times32$ 为单位得到 $7\times7$ 个图块。若直接展平，连续的 3072 个数会跨越多个图块。\own{先把行、列两个网格轴移到通道轴之前}，才能让每个向量表示同一个局部区域。
+\begin{lstlisting}
+grid = images.reshape(images.shape[0], 3, 7, 32, 7, 32)
+grid = grid.transpose(0, 2, 4, 1, 3, 5)
+return grid.reshape(images.shape[0], 49, 3072)
+\end{lstlisting}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+计算位置 & 图像塔 & 文本塔 \\ \midrule
+输入 & $B\times3\times224\times224$ & $B\times77$ 个词元编号\\
+加入位置向量 & $B\times50\times768$，含 CLS & $B\times77\times512$\\
+分头后的 $Q,K,V$ & $B\times12\times50\times64$ & $B\times8\times77\times64$\\
+经过 12 层后取值 & 第 0 个位置，768 维 & 第一个 EOT，512 维\\
+投影及单位化 & $B\times512$ & $B\times512$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{共享计算逻辑}每层先归一化并作注意力计算，再将结果加回输入。第二条残差分支把宽度扩大四倍，经过 GELU 后恢复原宽度。两塔复用同一个类，各自加载独立参数。每个头的宽度都是 64，注意力输出为
+\[
+ A=\operatorname{softmax}\left(QK^{\mathsf T}/8+M\right)V .
+\]
+图像的 $M$ 全为零。文本在 $j>i$ 的位置加入极大负值，因此第 $i$ 个词元无法读取未来信息。选取编号 49407 第一次出现的位置，能避开句尾填充。两塔投影后均按行除以 $\max(\lVert x\rVert_2,10^{-12})$。
+
+\topic{排序与损失}令 $I,T$ 分别为图像和文本单位向量矩阵。$S=IT^{\mathsf T}$ 的一行给出一张图片对全部文本的分数，一列给出一条文本对全部图片的分数。对齐批次中，第 $i$ 行的正确候选为第 $i$ 列。设 $Z=\exp(s)S$，$s$ 取自权重中的逆温度对数。
+\[
+ C(Z)=\frac1B\sum_i\left(\log\sum_j e^{Z_{ij}-m_i}-(Z_{ii}-m_i)\right),
+ \quad m_i=\max_j Z_{ij}.
+\]
+\own{对 $Z$ 和 $Z^{\mathsf T}$ 分别计算 $C$ 并取平均。}减去行最大值使各指数项不超过 1。界面直接显示余弦值，温度缩放仅用于计算损失。
+
+\newpage
+\chapterline{03 \quad RESULTS}{完整描述全部命中，短查询出现一次近似平局}
+
+\topic{数值核验}运行 \texttt{python -B test.py --check}，分词编号逐项一致。图像和文本特征相对教师 FP32 参考值的最大绝对误差分别为 $4.13\times10^{-7}$ 和 $2.76\times10^{-7}$。对称损失为 $1.2922\times10^{-5}$，课程指定的五次文搜图与五次图搜文均通过。
+
+\topic{补充实验}\own{固定图库，先对十行和十列分别排序，再用十个英文短语替换完整文本。}每个短语按图库顺序指定一个目标。若指定目标进入前 $K$ 名，则记作一次命中。图中每行的叉号取自剔除目标后得分最高的图片。
+\begin{center}
+\includegraphics[width=\linewidth]{evaluation.pdf}
+\captionof{figure}{左图为完整图文相似度矩阵。右图中绿点在红叉右侧表示目标排在首位。}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+查询设定 & 查询次数 & Top-1 命中 & Top-3 命中\\ \midrule
+图库照片检索完整文本 & 10 & 10/10 & 10/10\\
+完整文本检索图库照片 & 10 & 10/10 & 10/10\\
+自拟英文短语检索照片 & 10 & 9/10 & 10/10\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\begin{minipage}[c]{.39\linewidth}\centering
+\includegraphics[width=.48\linewidth]{1.jpg}\hfill\includegraphics[width=.48\linewidth]{3.jpg}\\
+{\footnotesize 01 \quad 0.6444 \qquad 03 \quad 0.6443}
+\end{minipage}\hfill
+\begin{minipage}[c]{.58\linewidth}\small
+\own{误检复盘}\quad 以 03 号为目标时，\texttt{a portrait} 也能描述 01 号。两者分差仅约 0.00007。换成 \texttt{Mary Todd Lincoln} 后，03 号升至首位，得分 0.7285，领先第二名约 0.1994。
+\end{minipage}
+
+\topic{解释边界}短语可能对应多张合理图片，单一目标会把其他合理结果计为错误。这十对样本经过筛选，以上命中数只说明当前图库上的表现，不能外推到两万条元数据或陌生图库。
+
+\newpage
+\chapterline{04 \quad APPLICATION \& DISCUSSION}{从一次查询到可核对的检索结果}
+
+\topic{交互设计}网页由 FastAPI 和 Uvicorn 提供服务。输入 \texttt{a panda} 后，08 号熊猫、05 号鸟群与 07 号老爷车依次排在前三。卡片按得分排序，Matplotlib 条形图始终按编号排列，切换 Top-$K$ 时仍能查看全部候选。
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{web.png}
+\captionof{figure}{本地网页运行截图。点击图片查看原图，点击卡片下方按钮反查文本。}
+\end{center}
+
+\topic{如何读分数}\own{加入前两名分差提示和一键反查。}熊猫短语的首位分数为 0.7133，领先 0.1610。反查时，图片与包含地点的完整文本比较，得到 0.8119。两次分数对应不同输入。若分差小于 0.02，界面提示补充细节，该阈值仅为交互经验值。即使库中没有自行车，\texttt{a bicycle} 仍会返回 07 号车，得分 0.5568。排名无法证明图库中存在目标。
+
+\topic{存储与验证}普通查询只在内存中解码。明确入库后保存 PNG 和 JSON，向量追加至内存矩阵。启动时核对权重、编码代码及图文内容的摘要，内容变化则重建缓存。独立临时目录测试覆盖无效文件、重复入库、重启恢复及缓存读取，均通过。
+
+\topic{复现}在项目根目录运行 \texttt{python -B evaluate.py} 重建图 2 和指标，运行 \texttt{python -B app.py}，访问 \url{http://127.0.0.1:8765/}。图像编码器来自 Project 1，文本塔、CLIP 与权重来自课程 Project 4 学生包；得分图由 Matplotlib（Project 2）绘制，网页在 Project 3 基础上扩展。新闻图文来源见随包 N24News 记录。
+\clearpage
+\pagestyle{plain}
+\newpage
+
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+\noindent \textbf{备注：}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、批改时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+\end{document}

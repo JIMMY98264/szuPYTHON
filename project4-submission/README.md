@@ -5,6 +5,13 @@
 
 输入英文短语查找新闻照片，或者上传图片找回已有图注和标题。模型使用课程提供的 OpenCLIP ViT-B/32 参数，在 CPU 上完成推理。无需在线模型服务。
 
+## 下载
+
+- 实验报告 PDF：[report/main.pdf](./report/main.pdf)
+- 报告 LaTeX 源文件：[report/main.tex](./report/main.tex)
+- 完整提交包（含 `openclip.npz`、`demo_data/`、`data.csv`，约 594 MB）：[Releases · v1.0](https://github.com/JIMMY98264/szuPYTHON/releases/tag/v1.0)
+- 轻量源码：当前仓库，clone 后按“启动前”从课程学生包补齐模型与图库数据。
+
 ## 模块来源
 
 - **图像编码器**：复用 Project 1 完成版 `image_encoder.py` 与给定 `helpers.py`（原样复制，未改），提供 512 维图像特征。
@@ -59,7 +66,7 @@ python -B test_web.py
 | chart.py | Project 2 可视化模块：Matplotlib 得分条形图（base64 PNG） |
 | app.py、index.html | 本地图库、FastAPI 接口、响应式页面、分差提示及一键反查 |
 | evaluate.py、test_web.py | 短语对照实验与接口回归测试 |
-| report/ | 完整包附 SZU 模板报告，main.tex 使用 XeLaTeX 编译两遍，也可上传单独的 Overleaf 压缩包 |
+| report/ | SZU 模板报告：main.pdf、main.tex 与 figs；XeLaTeX 编译 |
 | COURSE_README.md | 原始学生包说明，描述的是作业初始状态 |
 
 图像编码器来自 Project 1，文本塔、权重与课程数据来自 Project 4 学生包；得分图由 Project 2 的 Matplotlib 绘制，网页在 Project 3 基础上扩展。图片出处见 demo_data/cases.json。保留的原始清单描述发放时的文件。轻量包排除模型、课程数据、私人图库和含学号的报告。公开分享前请核实课程材料的分发权限。
