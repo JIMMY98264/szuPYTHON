@@ -1,0 +1,35 @@
+{% extends 'blogs/base.html' %}{% load static %}
+{% block body %}
+<section class="hero"><div class="bio">
+<div class="eyebrow">JIMMY’S BLOG</div>
+<h1>你好，我是<span>淀粉</span>。</h1>
+<p>我在深圳大学读人工智能。这里记录我学算法、<br class="wide">写代码和搭建 StudyHub 的过程。</p>
+<div class="links">
+<a href="https://github.com/JIMMY98264" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub <svg><use href="#out"/></svg></a>
+<a href="{% static 'hub/index.html' %}"><svg><use href="#book"/></svg>StudyHub <svg><use href="#out"/></svg></a></div>
+</div><img class="desk" alt="深圳湾畔的书桌，橘猫坐在书上眺望海面" src="{% static 'blogs/desk.png' %}"></section>
+<section id="posts">
+<div class="tools">
+<h2>文章 <small>{{ posts|length }}</small></h2>
+<div class="filters">
+<a {% if not topic %}aria-current="true"{% endif %} href="?q={{ q|urlencode }}#posts">全部</a>
+{% for key,label in topics %}<a {% if key == topic %}aria-current="true"{% endif %} href="?topic={{ key }}&amp;q={{ q|urlencode }}#posts">{{ label }}</a>{% endfor %}
+</div>
+<form class="search" action="#posts" role="search">
+<input type="hidden" name="topic" value="{{ topic }}">
+<button aria-label="搜索"><svg><use href="#search"/></svg></button>
+<input name="q" type="search" aria-label="搜索文章" placeholder="搜索文章" maxlength="100" value="{{ q }}">
+{% if q %}<a aria-label="清除关键词" href="?topic={{ topic }}#posts">清除</a>{% else %}<kbd>/</kbd>{% endif %}
+</form>
+</div>
+{% for post in posts %}
+<a class="row" href="{% url 'detail' post.pk %}">
+<div class="info"><span class="tag {{ post.topic }}">{{ post.get_topic_display }}</span>
+<time datetime="{{ post.date_added|date:'c' }}"><svg><use href="#calendar"/></svg>{{ post.date_added|date:"Y.m.d" }}</time>
+<span>{{ post.owner.username }}</span></div>
+<h3>{{ post.title }}</h3>
+<p>{{ post.text|truncatechars:96 }}</p>
+<svg class="go"><use href="#arrow"/></svg></a>
+{% empty %}<div class="empty">{% if q or topic %}没有找到匹配的文章。<a href="/#posts">查看全部文章</a>{% else %}这里还没有文章。<a href="{% url 'new_post' %}">写第一篇</a>{% endif %}</div>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>淀粉 · 课程学习中心</title>
+  <meta name="description" content="把程序设计基础、数据结构、计算机网络和离散数学的资料做成可查、可练、可自测的静态学习应用。">
+  <meta name="theme-color" content="#f5f7fb">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body class="is-loading">
+
+  <!-- 加载遮罩 -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-mark">淀</div>
+      <div class="preloader-bar"><span></span></div>
+      <div class="preloader-text">LOADING ARCHIVE</div>
+    </div>
+  </div>
+
+  <!-- 滚动进度条 -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- 页面跳转转场遮罩 -->
+  <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
+
+  <!-- 背景动效层 -->
+  <div class="bg-fx" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <div class="bg-noise"></div>
+    <div class="bg-cursor" id="bgCursor"></div>
+  </div>
+
+  <!-- 顶部导航 -->
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-mark" id="brandMark">学</div>
+        <div>
+          <div>课程学习中心</div>
+          <div class="brand-sub">STUDY HUB</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a class="nav-link" href="/">← 返回博客</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="切换主题"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 首屏 -->
+    <section class="hero">
+      <div class="hero-3d" aria-hidden="true">
+        <canvas id="heroCanvas"></canvas>
+      </div>
+      <div class="hero-eyebrow" id="heroEyebrow">STUDY HUB · 2026</div>
+      <h1>
+        <span id="heroName">淀粉</span><br>
+        <em id="heroTitle">课程学习中心</em>
+      </h1>
+      <p class="hero-desc" id="heroDesc"></p>
+
+      <div class="hero-stats" id="heroStats"></div>
+      <div class="hero-links" id="heroLinks" style="display:none;gap:8px;margin-top:20px"></div>
+    </section>
+
+    <!-- 搜索 + 筛选 -->
+    <section class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input class="search-input" id="searchInput" type="search"
+               placeholder="搜索页面、科目或关键词（按 / 快速聚焦）"
+               autocomplete="off" spellcheck="false">
+      </div>
+      <div class="filters" id="filters"></div>
+    </section>
+
+    <!-- 卡片列表 -->
+    <section class="grid" id="grid"></section>
+
+    <!-- 规划中 -->
+    <section class="planned" id="plannedSection">
+      <div class="section-head">
+        <h2>规划中</h2>
+        <span>做好了就搬到上面</span>
+      </div>
+      <div class="planned-grid" id="plannedGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p id="footerNote"></p>
+      <p id="footerUpdated"></p>
+    </div>
+  </footer>
+
+  <script src="./assets/site-data.js"></script>
+  <script src="./assets/app.js"></script>
+  <script src="./assets/three.min.js"></script>
+  <script src="./assets/hero3d.js"></script>
+</body>
+</html>

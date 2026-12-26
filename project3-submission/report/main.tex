@@ -1,0 +1,284 @@
+% SZU Experiment Report Template (Chao Fan, Kewei Ou) | XeLaTeX
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\IfFontExistsTF{Noto Serif CJK SC}
+  {\setCJKmainfont{Noto Serif CJK SC}}
+  {\setCJKmainfont{Microsoft YaHei}}
+
+\usepackage{geometry}
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\usepackage{listings}
+\usepackage[unicode,hidelinks]{hyperref}
+\definecolor{sea}{HTML}{006A63}
+\definecolor{mine}{HTML}{BE222B}
+\definecolor{ink}{HTML}{183D46}
+\newcommand{\own}[1]{\textcolor{mine}{\textbf{#1}}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textcolor{sea}{\textbf{#1}}\quad}
+\newcommand{\chapterline}[2]{\noindent{\color{sea}\small\bfseries #1}\par\vspace{3pt}
+{\noindent\LARGE\bfseries\color{ink}#2\par}\vspace{5pt}\hrule\medskip}
+
+
+\graphicspath{{figs/}}
+
+\setlength{\parskip}{1pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+
+\renewcommand{\lstlistingname}{代码}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!65!black}\bfseries,
+  commentstyle=\color{green!35!black}\itshape,
+  stringstyle=\color{orange!70!black},
+  numbers=left, numberstyle=\tiny\color{gray!70}, numbersep=6pt,
+  frame=single, framesep=3pt, rulecolor=\color{black!25},
+  backgroundcolor=\color{black!4},
+  breaklines=true, breakatwhitespace=false,
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  tabsize=4, xleftmargin=12pt, aboveskip=3pt, belowskip=3pt,
+  captionpos=b
+}
+
+\fancyhf{}
+
+\begin{document}
+
+\hypersetup{pageanchor=false,pdftitle={淀粉手记 · 个人博客实验报告},pdfauthor={黄淇典}}
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验 \ 报 \ 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{淀粉手记 · 个人博客}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{黄淇典}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025305011}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026 年 12 月 26 日}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026 年 12 月}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\newpage
+
+\pagestyle{fancy}
+\fancyhead[L]{\small 深圳大学\quad Python 程序设计}
+\fancyhead[R]{\small PROJECT 03 \quad / \quad 淀粉手记}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{16pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.28}
+\newcommand{\shot}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}
+\centering\setlength{\fboxsep}{1pt}\fcolorbox{black!18}{white}{\includegraphics[width=.98\linewidth]{#1.png}}\par
+{\small\color{ink}#2}
+\end{minipage}\par}
+\newcommand{\subh}[1]{\par\medskip\noindent{\large\color{sea}\bfseries #1}\par}
+\chapterline{01 \quad 项目概述}{从课程导航到个人博客}
+
+我把平时用的 StudyHub 复制了一份，做成个人博客“淀粉手记”。原来的学习中心按课程整理题目，我想把做题时遇到的问题和修改代码的过程也写下来，方便以后按时间回看。
+
+\shot{home}{图 1\quad 访客首页。两篇文章按发布时间倒序排列，点击标题即可阅读全文。}
+
+\subh{访客怎样找到一篇文章}
+
+我用“淀粉”作署名，在首页介绍自己的专业和写作内容。访客可以从 GitHub 进入我的个人主页，也可以打开学习中心，继续使用程序设计基础、数据结构、计算机网络和离散数学四个板块。
+
+\own{我增加了文章列表、分类筛选和关键词搜索。}例如，选中“学习笔记”，再输入“空位”，就能从正文找到插入排序这篇笔记。清除筛选后，首页重新显示全部文章。
+
+\medskip\noindent\textcolor{sea}{\textbf{项目源码}}\,{\small\color{sea}\url{https://github.com/JIMMY98264/szuPYTHON/tree/main/project3-submission}}
+
+\newpage
+\chapterline{02 \quad 数据与页面}{一篇博文怎样出现在首页}
+
+我创建了 Django 项目 \texttt{Blog} 和应用 \texttt{blogs}，用 SQLite 保存文章和账号。每篇文章对应一条 \texttt{BlogPost} 记录。文章编号由数据库生成，两篇文章可以使用相同的标题。
+
+\shot{admin}{图 2\quad 我用超级用户“淀粉”登录 Django 后台，依次录入两篇短文。}
+
+\subh{文章中保存了什么}
+
+\noindent\begin{tabular}{@{}p{3cm}p{4cm}p{7.5cm}@{}}
+\toprule
+字段 & 数据来源 & 用途\\ \midrule
+\texttt{title}、\texttt{text} & 作者填写 & 首页显示标题和摘要，详情页显示全文。\\
+\texttt{date\_added} & 首次保存时生成 & 确定首页顺序，编辑后保留原时间。\\
+\texttt{owner} & 当前登录账号 & 通过外键关联用户，判断编辑权限。\\
+\texttt{topic} & 作者选择 & 按学习笔记、项目实践和随笔筛选。\\
+\bottomrule
+\end{tabular}
+
+\subh{页面怎样读写数据}
+
+\noindent\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small},box/.style={draw=sea,fill=sea!4,minimum width=3.05cm,minimum height=0.92cm,rounded corners=3pt},arrow/.style={->,thick,draw=sea}]
+\node[box] (a) at (1.6,1.45) {访客打开首页};
+\node[box] (b) at (5.72,1.45) {查询文章列表};
+\node[box] (c) at (9.84,1.45) {点击标题};
+\node[box] (d) at (13.96,1.45) {按编号读全文};
+\node[box] (e) at (1.6,0) {作者登录};
+\node[box] (f) at (5.72,0) {打开写作页};
+\node[box,draw=mine,text=mine,fill=mine!4] (g) at (9.84,0) {绑定或核对作者};
+\node[box] (h) at (13.96,0) {保存并显示全文};
+\draw[arrow] (a)--(b);\draw[arrow](b)--(c);\draw[arrow](c)--(d);
+\draw[arrow](e)--(f);\draw[arrow](f)--(g);\draw[arrow](g)--(h);
+\end{tikzpicture}
+
+我在首页按发布时间和编号降序查询。图 2 中两篇短文在同一分钟发布，后录入的 StudyHub 笔记排在前面。\own{我给新增和编辑各写了一个视图，两个页面共用标题、分类和正文的校验规则。}
+
+\newpage
+\begingroup\setlength{\parskip}{3pt}
+\chapterline{03 \quad 发布与编辑}{改标题后，文章编号还是 3}
+
+我用普通账号 \texttt{jimmy} 发布《一次二分查找的记录》。保存后，首页从两篇增加到三篇。新文章的地址是 \texttt{/posts/3/}。
+
+\shot{before}{图 3\quad 首次发布。页面显示“文章已发布”，作者为 jimmy，编号为 3。}
+
+我打开“编辑文章”，表单里已经填好了原标题和正文。我把标题改成一个具体问题，保存后刷新页面，标题保留了这次修改。
+
+\shot{saved}{图 4\quad 保存修改后，标题更新，编号、作者、发布时间和正文保持原值。}
+
+\subh{新增和更新的区别}
+
+新增时，我用 \texttt{form.save(commit=False)} 取得文章对象，填入当前用户后再保存。\own{编辑时，表单通过 \texttt{instance=post} 更新第 3 条记录。}保存后，文章总数仍为 3。
+
+\begin{lstlisting}
+form = PostForm(data, instance=post)
+if request.method == 'POST' and form.is_valid():
+    form.save()
+\end{lstlisting}
+
+
+
+\newpage
+\endgroup
+\chapterline{04 \quad 权限验证}{换一个账号访问同一篇文章}
+
+我在另一个浏览器会话登录普通账号 \texttt{lin}。这个账号可以阅读第 3 篇文章，页面只显示返回文章列表的入口。我直接打开 \texttt{/posts/3/edit/}，服务器返回 403。
+
+\shot{denied}{图 5\quad lin 访问 jimmy 的编辑页。页面显示当前账号、文章编号和原作者。}
+
+\subh{在处理表单前检查作者}
+
+\own{我在编辑视图中先读取文章，再比较作者编号和当前用户编号。}打开编辑页和提交修改都经过这段判断。
+
+\begin{lstlisting}
+post = get_object_or_404(BlogPost.objects.select_related('owner'), pk=pk)
+if post.owner_id != request.user.pk:
+    return render(request, 'blogs/denied.html', {'post': post}, status=403)
+\end{lstlisting}
+
+我又用 \texttt{lin} 的登录会话向同一地址提交新标题和正文。服务器仍返回 403。我重新查询第 3 条记录，标题和图 4 一致。
+
+\subh{三种身份的实测结果}
+
+\noindent\begin{tabular}{@{}p{2.25cm}p{5.4cm}p{6.85cm}@{}}
+\toprule
+身份 & 操作 & 结果\\ \midrule
+访客 & 打开首页、阅读文章 & 页面正常显示，能读到完整正文。\\
+访客 & 访问写作页或编辑页 & 跳转到登录页，保留原访问地址。\\
+\texttt{jimmy} & 发布后修改标题 & 文章数从 2 增至 3，修改后仍为 3。\\
+\texttt{lin} & 打开编辑页、提交修改 & 两次请求均返回 403，原文保持不变。\\
+\bottomrule
+\end{tabular}
+
+这次测试让我看到，隐藏编辑按钮只能改变页面上能点到的入口。用户还可以输入地址或直接提交表单，所以我把作者判断放在服务器端。
+
+\newpage
+\chapterline{05 \quad 运行与总结}{本地运行与测试记录}
+
+\subh{运行环境和步骤}
+
+实验环境为 Windows、Python 3.14.5、Django 6.1.4 和 SQLite。我把时区设为上海时间。在项目目录激活虚拟环境后，依次执行以下命令。
+
+\begin{lstlisting}[language={},numbers=none]
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver 127.0.0.1:8033
+\end{lstlisting}
+
+打开 \url{http://127.0.0.1:8033/}。空库首次运行时，初始化命令会载入两篇样文并创建普通账号 \texttt{jimmy} 和 \texttt{lin}。登录方法见 README。Windows 下也可以双击 \texttt{start.bat} 启动。
+
+\subh{自动化测试}
+
+我运行了 \texttt{python manage.py test blogs}，10 项测试全部通过。除前面的阅读、发布和编辑流程外，我还检查了同名文章、空白正文、超长标题、无效编号、分类搜索、正文转义和重复初始化。
+
+\noindent\begin{tabular}{@{}p{5.3cm}p{9.65cm}@{}}
+\toprule
+测试输入 & 实际结果\\ \midrule
+两篇文章同名 & 两条记录保留各自的编号和作者。\\
+空白正文或 121 字标题 & 表单显示字段错误，数据库保留原文。\\
+在表单中另填作者编号 & 新文章归当前账号，编辑时原作者保持不变。\\
+\bottomrule
+\end{tabular}
+
+\subh{下一步改进}
+
+现在首页一次读取全部文章，三篇笔记可以直接看完。文章积累后，我会按每页十篇分页，并在切换页码时保留关键词和分类，方便接着查找。
+
+\subh{版本与参考资料}
+
+{\small\noindent
+项目版本\quad \texttt{p3-v1.0}\quad 目录\quad \texttt{project3-submission/}\\
+GitHub 主页\quad \url{https://github.com/JIMMY98264}\\
+代码仓库\quad \textcolor{sea}{\url{https://github.com/JIMMY98264/szuPYTHON}}\\
+课程资料\quad 《项目三 Web 开发个人博客作业要求》第 2--5 页、第 7 周课件第 38--40 页。\\
+页面与素材\quad 学习中心来自我的 StudyHub，昼夜插画由 OpenAI 图像工具生成。\\
+报告模板\quad \href{https://github.com/ChaoFan996/Experiment-Report-Template-SZU}{Chao Fan、Kewei Ou，深圳大学实验报告模板。}\\
+工具使用\quad 我用 ChatGPT 辅助编写代码、设计测试和整理报告。}
+
+\newpage
+\chapterline{06 \quad 网站截图与源码}{发布后的首页与编辑表单}
+
+\noindent\textbf{项目源码}\,{\small\color{sea}\url{https://github.com/JIMMY98264/szuPYTHON/tree/main/project3-submission}}
+
+\begin{center}
+\includegraphics[width=.82\linewidth]{full-home.png}\par
+{\small\color{ink}图 6\quad 夜间模式下的访客首页。更新后的二分查找笔记排在第一篇。}
+
+\medskip
+\includegraphics[width=.71\linewidth]{edit-form.png}\par
+{\small\color{ink}图 7\quad 我用 jimmy 再次打开第 3 篇文章，表单显示保存后的标题、分类和正文。}
+\end{center}
+\end{document}
+

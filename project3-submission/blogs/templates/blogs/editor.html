@@ -1,0 +1,9 @@
+{% extends 'blogs/base.html' %}
+{% block body %}
+<section class="reading editor">
+<div class="split"><h1>{% block heading %}{% endblock %}</h1><span>作者 · {{ user.username }}</span></div>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<div class="{{ field.name }}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+<div class="controls"><button class="btn">{% block submit %}{% endblock %}</button>
+<a href="{% if post %}{% url 'detail' post.pk %}{% else %}/{% endif %}">取消</a></div>
+</form></section>{% endblock %}

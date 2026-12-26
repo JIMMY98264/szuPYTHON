@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据结构 · OJ 题解站</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/review.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 侧边栏：章节导航 ============ -->
+  <aside class="sidebar">
+    <a class="brand" href="../../index.html" title="返回双科学习引擎">
+      <div class="brand-logo">DS</div>
+      <div class="brand-text">
+        <strong>数据结构题解站</strong>
+        <span>DS · OJ Solutions</span>
+      </div>
+    </a>
+    <div class="side-jump">
+      <button class="sj-item" data-goto="review"><span>⚡</span>期末冲刺</button>
+      <button class="sj-item" data-goto="learnSection"><span>🎯</span>学习中心</button>
+      <button class="sj-item" data-goto="pointerSection"><span>🧠</span>指针精讲</button>
+      <button class="sj-item" data-goto="quizSection"><span>📝</span>章节自测</button>
+    </div>
+    <nav class="nav" id="chapterNav"><!-- JS 渲染 --></nav>
+    <div class="side-prog" id="sideProg">
+      <div class="sp-cap">学习进度</div>
+      <div class="sp-bar"><i style="width:0%"></i></div>
+      <div class="sp-txt" id="sideProgTxt">已掌握 0 / 0 题</div>
+    </div>
+    <div class="sidebar-foot">
+      <a class="hub-back" href="../../index.html">← 返回双科学习引擎</a>
+      <p class="src-note">题目源码位于<br><code>数据结构/实验oj/</code><br>Hero 3D 由 three.js 驱动</p>
+    </div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <div class="main">
+    <!-- ============ Hero：3D 动态框 ============ -->
+    <section class="hero" id="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-top">
+        <span class="hero-kicker">DS · OJ SOLUTIONS</span>
+        <div class="hero-actions">
+          <button class="hbtn hbtn-ghost" id="heroTopicBtn">📚 知识点</button>
+          <button class="hbtn hbtn-primary" id="heroBrowseBtn">🧩 浏览题目</button>
+          <button class="hbtn hbtn-ghost" id="themeToggle" title="切换明暗主题">🌙 深色模式</button>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <h1 class="hero-title">实验 OJ <em>题解整理</em></h1>
+        <p class="hero-sub" id="heroSub">93 道题 · 9 个章节 —— 从指针数组、顺序表链表，到栈队列、KMP、图算法、查找与排序</p>
+      </div>
+      <div class="hero-stage">
+        <canvas id="heroCanvas"></canvas>
+        <div class="hero-stage-fallback" id="heroFallback" hidden>
+          <span>🌐 当前环境不支持 WebGL，3D 动效已降级为静态展示</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 统计卡 -->
+    <section class="stats" id="statsRow"><!-- JS 渲染 --></section>
+
+    <!-- 学习中心：学习路径 -->
+    <section class="section" id="review" aria-label="期末冲刺"></section>
+    <section class="section" id="learnSection">
+      <div class="section-head">
+        <h2>🎯 学习中心</h2>
+        <span class="section-sub">九章学习路径 · 每章「学什么 / 必须会 / 怎么自查」</span>
+      </div>
+      <div class="learn-path" id="learnPath"><!-- JS 渲染 --></div>
+    </section>
+
+    <!-- 知识点 -->
+    <section class="section" id="knowledgeSection">
+      <div class="section-head">
+        <h2>📚 章节知识点</h2>
+        <span class="section-sub">按章节汇总的核心考点</span>
+      </div>
+      <div class="knowledge-grid" id="knowledgeGrid"><!-- JS 渲染 --></div>
+    </section>
+
+    <!-- 指针精讲 -->
+    <section class="section" id="pointerSection">
+      <div class="section-head">
+        <h2>🧠 指针精讲</h2>
+        <span class="section-sub">薄弱点专项 · 10 讲 + 可点的内存实验室</span>
+      </div>
+      <div id="pointerRoot"><!-- JS 渲染 --></div>
+    </section>
+
+    <!-- 题目列表 -->
+    <section class="section" id="problemSection">
+      <div class="section-head">
+        <h2>🧩 题目卡片</h2>
+        <span class="section-sub" id="problemCount"></span>
+        <span class="lv-legend" title="难度按「看懂 + 独立写出来」的成本评定：算法是否非常规、边界多少、代码规模">
+          难度
+          <i><b class="p-lv lv-A">A</b>最难</i>
+          <i><b class="p-lv lv-B">B</b>较难</i>
+          <i><b class="p-lv lv-C">C</b>中等</i>
+          <i><b class="p-lv lv-D">D</b>较易</i>
+          <i><b class="p-lv lv-E">E</b>最易</i>
+        </span>
+      </div>
+      <div class="toolbar">
+        <div class="chip-group" id="langChips">
+          <button class="chip active" data-lang="all">全部语言</button>
+          <button class="chip" data-lang="cpp">C++</button>
+          <button class="chip" data-lang="py">Python</button>
+          <button class="chip" data-lang="fixed">有修正版</button>
+        </div>
+        <div class="chip-group" id="statusChips">
+          <button class="chip active" data-status="all">全部状态</button>
+          <button class="chip" data-status="ok">✅ 已 AC</button>
+          <button class="chip" data-status="fixed">🔧 已修正</button>
+          <button class="chip" data-status="bug">⚠️ 已知问题</button>
+          <button class="chip" data-status="local">本地题解</button>
+          <button class="chip" data-status="wip">🚧 未完成</button>
+        </div>
+        <div class="chip-group" id="toolChips">
+          <button class="chip" id="onlyTodo" title="只显示还没标记掌握、或自测做错的题">🎯 只看未掌握</button>
+        </div>
+        <div class="search-box" id="searchBox">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="searchInput" type="text" placeholder="搜题号 / 标题 / 考点…（按 / 聚焦）" autocomplete="off" spellcheck="false">
+          <button class="search-clear" id="searchClear" hidden title="清空（Esc）">✕</button>
+          <div class="search-suggest" id="searchSuggest" hidden></div>
+        </div>
+      </div>
+      <div class="problem-grid" id="problemGrid"><!-- JS 渲染 --></div>
+      <div class="empty" id="emptyTip" hidden>
+        <div class="empty-icon">🔍</div>
+        <p>没有符合条件的题目，换个关键词或筛选条件试试</p>
+      </div>
+    </section>
+
+    <!-- 章节自测 -->
+    <section class="section" id="quizSection">
+      <div class="section-head">
+        <h2>📝 章节自测</h2>
+        <span class="section-sub">共 50 题，排序 10 题 · 点选项立即判分并给解析</span>
+      </div>
+      <div class="chip-group quiz-tabs" id="quizTabs"><!-- JS 渲染 --></div>
+      <div id="quizPanels"><!-- JS 渲染 --></div>
+    </section>
+
+    <section class="section" id="fillSection">
+      <div class="section-head">
+        <h2>⌨️ 代码填空训练</h2>
+        <span class="section-sub">共 59 题，排序 11 题 · 每题 1–3 空 · 允许多种等价写法</span>
+      </div>
+      <div class="chip-group quiz-tabs" id="fillTabs"></div>
+      <div id="fillPanels"></div>
+    </section>
+
+    <footer class="footer">
+      <p>数据结构题解站 · 数据由 <code>tools/build_data.py</code> 从 <code>实验oj/</code> 自动生成 · <span id="genTime"></span></p>
+      <p class="footer-dim">原有 cpp / png / exe 文件均未改动，本站只做索引与整理</p>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ 代码查看模态框 ============ -->
+<div class="modal" id="codeModal" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span class="modal-id" id="modalId"></span>
+        <span class="modal-name" id="modalName"></span>
+      </div>
+      <div class="modal-actions">
+        <button class="icon-btn" id="modalImg" hidden title="查看这道题的原始题目截图">
+          <span class="ib-ico">🖼</span><span class="ib-txt">题目截图</span><span class="ib-short">截图</span>
+        </button>
+        <div class="modal-switch" id="modeSwitch">
+          <button class="ms-btn is-on" data-mode="code">源码</button>
+          <button class="ms-btn" data-mode="walk">📖 讲解</button>
+        </div>
+        <button class="icon-btn" id="copyBtn" title="复制当前代码">📋 复制</button>
+        <button class="icon-btn" id="modalClose" data-close title="关闭">✕</button>
+      </div>
+    </div>
+    <div class="modal-tabs" id="modalTabs"></div>
+    <div class="modal-body" id="codeBody"><pre class="code" id="codeView"></pre></div>
+    <div class="cw" id="walkView" hidden></div>
+    <div class="modal-foot">
+      <span class="file-path" id="filePath"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 题目截图弹窗 ============ -->
+<div class="modal" id="imgModal" hidden>
+  <div class="modal-mask" data-close></div>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span class="modal-id" id="imgId"></span>
+        <span class="modal-name" id="imgName"></span>
+      </div>
+      <div class="modal-actions">
+        <div class="zoom-ctl">
+          <button class="icon-btn zoom-btn" id="imgZoomOut" title="缩小（Ctrl + 滚轮 / 键盘 − 也可以）">−</button>
+          <button class="icon-btn zoom-pct" id="imgZoomPct" title="点一下回到「适应宽度」">100%</button>
+          <button class="icon-btn zoom-btn" id="imgZoomIn" title="放大（Ctrl + 滚轮 / 键盘 + 也可以）">+</button>
+        </div>
+        <button class="icon-btn" id="imgFit" title="切换 适应宽度 / 整图 / 原始大小（双击图片也可以）">⤢ 整图</button>
+        <button class="icon-btn" id="imgClose" data-close title="关闭">✕</button>
+      </div>
+    </div>
+    <div class="modal-tabs" id="imgTabs" hidden></div>
+    <div class="modal-body img-body" id="imgBody">
+      <img id="imgView" alt="题目截图">
+    </div>
+    <div class="modal-foot">
+      <span class="file-path" id="imgPath"></span>
+      <a class="open-src" id="imgOpen" href="#" target="_blank" rel="noopener">打开原图 ↗</a>
+    </div>
+  </div>
+</div>
+
+<script src="assets/three.min.js"></script>
+<script src="data.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/hero3d.js"></script>
+<script src="assets/diagrams.js"></script>
+<script src="assets/revision-data.js"></script>
+<script src="assets/story.js"></script>
+<script src="assets/demos.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/learn.js"></script>
+<script src="assets/trace.js"></script>
+<script src="assets/key-lines.js"></script>
+<script src="assets/review.js"></script>
+
+</body>
+</html>

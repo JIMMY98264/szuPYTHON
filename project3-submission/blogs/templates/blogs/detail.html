@@ -1,0 +1,11 @@
+{% extends 'blogs/base.html' %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block body %}
+<article class="reading">
+<div class="split"><a class="back" href="/#posts">← 全部文章</a>
+{% if user.pk == post.owner_id %}<a class="back" href="{% url 'edit_post' post.pk %}"><svg><use href="#pen"/></svg>编辑文章</a>{% endif %}</div>
+{% for message in messages %}<p role="status">✓ {{ message }}</p>{% endfor %}
+<h1>{{ post.title }}</h1>
+<div class="info"><span class="tag {{ post.topic }}">{{ post.get_topic_display }}</span><span>{{ post.owner.username }}</span><time>{{ post.date_added|date:"Y.m.d H:i" }}</time><span>文章 #{{ post.pk }}</span></div>
+<div class="prose">{{ post.text|linebreaks }}</div>
+</article>{% endblock %}
