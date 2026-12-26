@@ -7,7 +7,7 @@ from blogs.models import BlogPost
 
 
 class Command(BaseCommand):
-    help = '为本地演示准备两名普通作者和两篇初始博文'
+    help = '为本地演示准备两名只读用户和两篇初始博文'
 
     @transaction.atomic
     def handle(self, *args, **options):

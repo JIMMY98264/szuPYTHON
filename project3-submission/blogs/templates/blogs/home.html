@@ -6,9 +6,10 @@
 <p>我在深圳大学读人工智能。这里记录我学算法、<br class="wide">写代码和搭建 StudyHub 的过程。</p>
 <div class="links">
 <a href="https://github.com/JIMMY98264" target="_blank" rel="noopener"><svg><use href="#git"/></svg>GitHub <svg><use href="#out"/></svg></a>
-<a href="{% static 'hub/index.html' %}"><svg><use href="#book"/></svg>StudyHub <svg><use href="#out"/></svg></a></div>
+<a href="/study/index.html"><svg><use href="#book"/></svg>StudyHub <svg><use href="#out"/></svg></a></div>
 </div><img class="desk" alt="深圳湾畔的书桌，橘猫坐在书上眺望海面" src="{% static 'blogs/desk.png' %}"></section>
 <section id="posts">
+{% if not user.is_authenticated %}<div class="notice">访客预览 · 登录后可阅读完整文章和学习资料。<a href="/login/">登录阅读 →</a></div>{% endif %}
 <div class="tools">
 <h2>文章 <small>{{ posts|length }}</small></h2>
 <div class="filters">
@@ -18,7 +19,7 @@
 <form class="search" action="#posts" role="search">
 <input type="hidden" name="topic" value="{{ topic }}">
 <button aria-label="搜索"><svg><use href="#search"/></svg></button>
-<input name="q" type="search" aria-label="搜索文章" placeholder="搜索文章" maxlength="100" value="{{ q }}">
+<input name="q" type="search" aria-label="搜索文章" placeholder="{% if user.is_authenticated %}搜索文章{% else %}搜索标题{% endif %}" maxlength="100" value="{{ q }}">
 {% if q %}<a aria-label="清除关键词" href="?topic={{ topic }}#posts">清除</a>{% else %}<kbd>/</kbd>{% endif %}
 </form>
 </div>
@@ -28,8 +29,8 @@
 <time datetime="{{ post.date_added|date:'c' }}"><svg><use href="#calendar"/></svg>{{ post.date_added|date:"Y.m.d" }}</time>
 <span>{{ post.owner.username }}</span></div>
 <h3>{{ post.title }}</h3>
-<p>{{ post.text|truncatechars:96 }}</p>
+<p>{{ post.preview }}</p>
 <svg class="go"><use href="#arrow"/></svg></a>
-{% empty %}<div class="empty">{% if q or topic %}没有找到匹配的文章。<a href="/#posts">查看全部文章</a>{% else %}这里还没有文章。<a href="{% url 'new_post' %}">写第一篇</a>{% endif %}</div>{% endfor %}
+{% empty %}<div class="empty">{% if q or topic %}没有找到匹配的文章。<a href="/#posts">查看全部文章</a>{% else %}这里还没有文章。{% if user.is_superuser %}<a href="/posts/new/">写第一篇</a>{% endif %}{% endif %}</div>{% endfor %}
 </section>
 {% endblock %}

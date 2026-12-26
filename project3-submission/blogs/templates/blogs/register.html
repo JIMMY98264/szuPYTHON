@@ -1,0 +1,8 @@
+{% extends 'blogs/base.html' %}
+{% block title %}注册读者账号{% endblock %}
+{% block body %}<section class="reading login">
+<a class="back" href="/login/?next={{ next|urlencode }}">← 已有账号，去登录</a>
+<h1>注册读者账号</h1><p>注册后可以阅读全文和使用学习中心。</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<input type="hidden" name="next" value="{{ next }}">
+<button class="btn">注册并登录</button></form></section>{% endblock %}

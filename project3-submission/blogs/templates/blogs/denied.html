@@ -1,9 +1,7 @@
 {% extends 'blogs/base.html' %}
-{% block title %}没有编辑权限{% endblock %}
+{% block title %}仅站长可操作{% endblock %}
 {% block body %}<section class="reading denied">
-<div class="eyebrow">403 · 权限提示</div>
-<h1>只有作者可以编辑这篇文章</h1>
-<p>你当前登录的账号是 <strong>{{ user.username }}</strong>。文章 #{{ post.pk }}《{{ post.title }}》由 <strong>{{ post.owner.username }}</strong> 发布。</p>
-<p>文章内容保持不变。</p>
-<a class="btn" href="{% url 'detail' post.pk %}">返回原文</a>
-</section>{% endblock %}
+<div class="eyebrow">403 · 读者权限</div>
+<h1>只有站长可以发布或编辑文章</h1>
+<p>{{ user.username }}，你的读者账号可以阅读全部文章、搜索正文和使用学习中心。</p>
+<a class="btn" href="/#posts">返回文章列表</a></section>{% endblock %}

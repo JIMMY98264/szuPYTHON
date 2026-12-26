@@ -23,13 +23,13 @@
 <header><div class="wrap top">
 <a class="brand" href="/"><img src="{% static 'blogs/cat.svg' %}" width="41" height="41" alt="">淀粉手记</a>
 <nav><a href="/" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>首页</a>
-<a href="{% static 'hub/index.html' %}">学习中心 <svg><use href="#out"/></svg></a></nav>
+<a href="/study/index.html">学习中心 <svg><use href="#out"/></svg></a></nav>
 <div class="actions"><button id="theme" aria-label="切换明暗主题" title="切换明暗主题"><svg><use class="moon" href="#moon"/><use class="sun" href="#sun"/></svg></button>
 {% if user.is_authenticated %}
-<span class="username">{{ user.username }}</span>
+<span class="username">{{ user.username }} · {% if user.is_superuser %}站长{% else %}读者{% endif %}</span>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>退出</button></form>
-<a class="btn" href="{% url 'new_post' %}"><svg><use href="#pen"/></svg>写文章</a>
-{% else %}<a class="btn" href="{% url 'login' %}">作者登录</a>{% endif %}</div>
+{% if user.is_superuser %}<a class="btn" href="{% url 'new_post' %}"><svg><use href="#pen"/></svg>写文章</a>{% endif %}
+{% else %}<a href="/register/">注册</a><a class="btn" href="{% url 'login' %}">登录</a>{% endif %}</div>
 </div></header>
 <main class="wrap">{% block body %}{% endblock %}</main>
 <footer class="wrap"><span>© 2026 淀粉手记</span><a href="https://github.com/JIMMY98264" target="_blank" rel="noopener">GitHub ↗</a></footer>

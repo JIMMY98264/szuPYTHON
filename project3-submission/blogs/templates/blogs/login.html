@@ -1,8 +1,8 @@
 {% extends 'blogs/base.html' %}
-{% block title %}作者登录{% endblock %}
+{% block title %}登录博客{% endblock %}
 {% block body %}<section class="reading login">
 <a class="back" href="/">← 返回首页</a>
-<h1>作者登录</h1>
+<h1>登录博客</h1>
 <form method="post">{% csrf_token %}{{ form.as_p }}
 <input type="hidden" name="next" value="{{ next }}">
-<button class="btn">登录</button></form></section>{% endblock %}
+<button class="btn">登录</button></form><p class="notice"><a href="/register/?next={{ next|urlencode }}">注册读者账号 →</a></p></section>{% endblock %}

@@ -1,43 +1,36 @@
 # 淀粉手记 · Python Project 3
 
-Django 项目 Blog，应用 blogs，数据库 SQLite。版本 p3-v1.0。[项目源码](https://github.com/JIMMY98264/szuPYTHON/tree/main/project3-submission) · [GitHub 主页](https://github.com/JIMMY98264) 。报告见 [report/main.pdf](report/main.pdf)。
+[项目源码](https://github.com/JIMMY98264/szuPYTHON/tree/main/project3-submission) · [实验报告 PDF](report/main.pdf) · [GitHub 主页](https://github.com/JIMMY98264)
 
-## 本地运行
+## 运行
 
-Windows 安装 Python 3.12 或以上，解压后双击 start.bat。第一次启动需要联网安装 Django。浏览器访问 http://127.0.0.1:8033/ ，在终端按 Ctrl+C 停止。测试环境为 Windows、Python 3.14.5、Django 6.1.4。
+Windows 安装 Python 3.12 或以上，解压后双击 start.bat。首次启动需要联网安装依赖。打开 http://127.0.0.1:8033/ ，按 Ctrl+C 停止。首次设置站长密码或重设密码，请双击 setup-owner.bat，按提示输入两次密码，输入时不显示字符。站长用户名为“淀粉”。仅在自己的电脑运行这些本地开发脚本。
 
-手动运行（PowerShell，在 manage.py 所在目录执行）
+也可在项目目录使用已激活的 Python 虚拟环境手动运行。
 
-~~~powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py seed_demo
-.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8033
+~~~sh
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py setup_owner
+python manage.py runserver 127.0.0.1:8033
 ~~~
 
-macOS / Linux 用 python3 创建虚拟环境，并将其余命令的解释器路径换成 .venv/bin/python。测试命令为 python manage.py test blogs，需先激活环境或使用上述解释器路径。
+## 权限演示
 
-## 演示流程
+| 身份 | 阅读与搜索 | 写作和管理 |
+| --- | --- | --- |
+| 访客 | 文章目录、分类、标题搜索，每篇展示前四分之一且最多 40 字 | 跳转登录 |
+| 注册读者 | 全文、正文搜索、四个课程板块 | 无写入权限，发布和编辑请求返回 403 |
+| 站长 | 读者全部功能 | 发布、编辑全部文章，进入 /admin/ |
 
-1. 初次运行 seed_demo 在空文章表中载入两篇后台样文，并创建普通账号 jimmy 和 lin，演示密码均为 `Blog-Lab-03!`。命令保留已有账号及文章。演示账户仅限本机使用。
-2. 访客从首页看日期、筛选分类、按 / 搜索标题和正文，点击文章阅读全文。直接访问 /posts/new/ 会进入登录页。
-3. jimmy 登录，点击“写文章”，输入标题和正文，选择分类并发布。记下地址中的编号，打开“编辑文章”，改标题后保存并刷新。编号和发布时间保持不变。
-4. 复制上一步的编辑地址，退出并登录 lin。原文可读，访问 /posts/3/edit/（以实际编号为准）会得到 403。点击“返回原文”核对标题。
-5. 首页“学习中心”打开 StudyHub 副本，四个课程页面可离线使用。GitHub 按钮打开 https://github.com/JIMMY98264 。
+1. 访客点击文章标题进入登录页，点击注册即可创建普通读者账号。也可以使用本地演示账号 jimmy 或 lin，密码均为 `Blog-Lab-03!`。seed_demo 保留已有用户和文章，只在文章表为空时导入两篇样文。
+2. 登录后打开任意文章，把地址末尾的 / 换成 /edit/。读者会看到权限提示。退出后再打开同一地址，系统要求登录。
+3. 站长使用上面设置的密码登录。点击“写文章”发布笔记，打开旧文章也可以编辑。编辑保留原作者和发布时间。网站将 Django 超级用户视为站长，公开注册只能创建普通读者。
+4. 在激活的虚拟环境运行 `python manage.py test blogs` 执行 12 项测试。开发环境为 Windows、Python 3.14.5、Django 6.1.4 和 SQLite。
 
-## 从空库复现后台录入
+## 文件说明
 
-在新解压目录中完成依赖安装和 migrate，先运行 `python manage.py createsuperuser`，用户名可用“淀粉”。启动服务后访问 /admin/，在 Blogs → 博文 → 增加 中依次录入 blogs/samples.json 的两篇内容。作者由后台自动填写。随后运行 seed_demo 创建两个演示账号。已有样文的环境可以另建管理员，后台入口相同。
+博客模型、表单、视图和测试位于 blogs/，受登录保护的学习中心位于 blogs/hub/，公开样式与插画位于 blogs/static/。report/ 包含 PDF、LaTeX 源文件和两张运行截图。公开仓库中的示例文章和课程资料供本地演示使用，网站权限只控制通过 Django 的访问。
 
-## 文件与数据
-
-- Blog/settings.py 设定本机访问、中文界面和亚洲上海时区。首次启动生成本地密钥。
-- blogs/models.py 定义文章及作者。forms.py 限定可提交的字段。views.py 完成查询、发布和作者校验。
-- blogs/templates/blogs/ 是页面模板，blogs/static/blogs/ 是主题和插画，blogs/static/hub/ 是原 StudyHub 的可运行页面副本。
-- blogs/tests.py 覆盖访客、作者、其他账号及表单边界。report/ 包含 PDF、XeLaTeX 源稿和实测截图。
-- 数据库、运行密钥、虚拟环境均留在本机。项目使用 Django 开发服务器和本地演示账户。
-
-## 来源
-
-本人的 StudyHub 课程网站、深圳大学 Python 程序设计 Project 3 作业课件与第 7 周课件。报告沿用 Chao Fan、Kewei Ou 的深圳大学实验报告模板。ChatGPT 辅助代码编写、测试与报告整理，首页昼夜插画由 OpenAI 图像工具生成。
+学习中心来自本人的 StudyHub。报告沿用深圳大学实验报告模板。ChatGPT 辅助代码编写、测试与报告整理，首页插画由 OpenAI 图像工具生成。
